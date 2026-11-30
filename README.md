@@ -2,9 +2,19 @@
 
 Overture is a dating app built around slower, more intentional matching. This repository is the native iOS client, written in SwiftUI. The API lives in [kehindeBankole/overture-server](https://github.com/kehindeBankole/overture-server).
 
+## Walkthrough
+
+Sign-up and onboarding with a new account, then Discover, a full profile, Matches and My Profile.
+
+<img src="docs/screenshots/walkthrough.gif" width="300" alt="Walkthrough from sign-up to using the app">
+
+[Watch the walkthrough as an MP4](docs/screenshots/walkthrough.mp4)
+
+## Screens
+
 <table>
   <tr>
-    <td><img src="docs/screenshots/welcome.png" width="200" alt="Welcome and log in"></td>
+    <td><img src="docs/screenshots/welcome.png" width="200" alt="Welcome"></td>
     <td><img src="docs/screenshots/home.png" width="200" alt="Home"></td>
     <td><img src="docs/screenshots/discover.png" width="200" alt="Discover"></td>
     <td><img src="docs/screenshots/matches.png" width="200" alt="Matches"></td>
@@ -17,19 +27,55 @@ Overture is a dating app built around slower, more intentional matching. This re
   </tr>
   <tr>
     <td><img src="docs/screenshots/chat.png" width="200" alt="Chat"></td>
-    <td><img src="docs/screenshots/profile.png" width="200" alt="Profile"></td>
+    <td><img src="docs/screenshots/profile.png" width="200" alt="My profile"></td>
     <td><img src="docs/screenshots/notifications.png" width="200" alt="Notifications"></td>
     <td></td>
   </tr>
   <tr>
     <td align="center">Chat</td>
-    <td align="center">Profile</td>
+    <td align="center">My profile</td>
     <td align="center">Notifications</td>
     <td></td>
   </tr>
 </table>
 
-The people in the screenshots are sample profiles from the server's seed script.
+### Profile page
+
+The full profile you see when you tap a card in Discover.
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/profile-detail.png" width="200" alt="Profile"></td>
+    <td><img src="docs/screenshots/profile-detail-more.png" width="200" alt="Prompts and details"></td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td align="center">Profile</td>
+    <td align="center">Prompts and details</td>
+    <td></td>
+    <td></td>
+  </tr>
+</table>
+
+### Sheets
+
+<table>
+  <tr>
+    <td><img src="docs/screenshots/sheet-birthday.png" width="200" alt="Confirm date of birth"></td>
+    <td><img src="docs/screenshots/sheet-community-rules.png" width="200" alt="Community Rules"></td>
+    <td><img src="docs/screenshots/sheet-edit-profile.png" width="200" alt="Edit profile"></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td align="center">Confirm date of birth</td>
+    <td align="center">Community Rules</td>
+    <td align="center">Edit profile</td>
+    <td></td>
+  </tr>
+</table>
+
+The people in the screenshots and the walkthrough are sample profiles from the server's seed script.
 
 ## Features
 
