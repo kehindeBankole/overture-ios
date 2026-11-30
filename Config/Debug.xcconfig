@@ -1,0 +1,9 @@
+// Local development against a backend running on this Mac.
+// The simulator reaches the Mac at localhost. To run on a physical iPhone,
+// set DEBUG_API_BASE_URL to your Mac's Bonjour name in Local.xcconfig.
+DEBUG_API_BASE_URL = http:/$()/localhost:3000
+APP_ENVIRONMENT = Local
+
+#include? "Local.xcconfig"
+
+API_BASE_URL = $(DEBUG_API_BASE_URL)

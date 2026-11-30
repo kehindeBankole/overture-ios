@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcresult
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Machine-specific settings (team ID, local server address)
+Config/Local.xcconfig
+*.p12
+*.mobileprovision
+*.cer
+
+# Working notes, briefs and transcripts. Only the README screenshots are public.
+docs/*
+!docs/screenshots/
+notes/
+*.transcript.md
+.claude/

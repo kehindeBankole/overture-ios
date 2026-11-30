@@ -1,0 +1,7 @@
+// Copy to Local.xcconfig (git ignores it) for settings that belong to your machine.
+
+// Your Apple developer team, needed to run on a device.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Debug builds on a physical iPhone can't reach localhost. Use your Mac's name instead.
+// DEBUG_API_BASE_URL = http:/$()/your-mac-name.local:3000

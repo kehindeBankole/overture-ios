@@ -1,0 +1,5 @@
+// Placeholder until the production API exists.
+API_BASE_URL = https:/$()/api.overture.kennybanks.dev
+APP_ENVIRONMENT =
+
+#include? "Local.xcconfig"
