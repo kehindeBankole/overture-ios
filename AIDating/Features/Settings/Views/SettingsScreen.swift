@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// Settings, pushed from the Profile gear. Blocked people and Notifications
-/// are left out until their backends exist.
+/// Settings, pushed from the Profile gear. Notifications settings are left out until
+/// their backend exists.
 struct SettingsScreen: View {
     let model: SettingsModel
     let email: String?
 
     @Environment(OnboardingModel.self) private var onboarding
+    @Environment(SafetyModel.self) private var safety
     @State private var isShowingRules = false
     @State private var isConfirmingLogOut = false
     @State private var isConfirmingDelete = false
@@ -16,6 +17,13 @@ struct SettingsScreen: View {
         Form {
             datingSection
             Section {
+                NavigationLink {
+                    BlockedPeopleScreen()
+                } label: {
+                    LabeledContent("Blocked people") {
+                        if safety.blockedPhase == .ready { Text(safety.blocked.count, format: .number) }
+                    }
+                }
                 Button { isShowingRules = true } label: {
                     LabeledContent("Community rules") { ChevronAccessory() }
                 }
@@ -63,7 +71,10 @@ struct SettingsScreen: View {
         .navigationBarTitleDisplayMode(.large)
         .toolbarRole(.editor)
         .glassBackButton()
-        .task { await model.load() }
+        .task {
+            await model.load()
+            await safety.loadBlocked()
+        }
         .onAppear { model.clearError() }
         .sheet(isPresented: $isShowingRules) {
             CommunityRulesSheet()

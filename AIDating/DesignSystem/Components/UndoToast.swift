@@ -1,19 +1,32 @@
 import SwiftUI
 
-/// A short message with Undo, pinned above the bottom bar for 4 s.
+/// A short message pinned above the bottom bar for 4 s, with Undo when there's something to undo.
 struct UndoToast: View {
-    let message: LocalizedStringKey
-    let onUndo: () -> Void
+    private let message: Text
+    private let onUndo: (() -> Void)?
+
+    init(message: LocalizedStringKey, onUndo: (() -> Void)? = nil) {
+        self.message = Text(message)
+        self.onUndo = onUndo
+    }
+
+    /// An already-localized message (built by a model).
+    init(verbatim message: String, onUndo: (() -> Void)? = nil) {
+        self.message = Text(verbatim: message)
+        self.onUndo = onUndo
+    }
 
     var body: some View {
         HStack(spacing: Metrics.space16) {
-            Text(message)
+            message
                 .font(.subheadline)
                 .foregroundStyle(Palette.labelPrimary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button("Undo", action: onUndo)
-                .font(.subheadline.weight(.semibold))
-                .tint(Palette.accent)
+            if let onUndo {
+                Button("Undo", action: onUndo)
+                    .font(.subheadline.weight(.semibold))
+                    .tint(Palette.accent)
+            }
         }
         .padding(.horizontal, Metrics.space16)
         .padding(.vertical, 12)
@@ -21,6 +34,18 @@ struct UndoToast: View {
         .shadow(color: .black.opacity(0.08), radius: 12, y: 4)
         .padding(.horizontal, Metrics.marginSide)
         .accessibilityElement(children: .combine)
-        .accessibilityAction(named: "Undo", onUndo)
+        .modifier(UndoAction(onUndo: onUndo))
+    }
+}
+
+private struct UndoAction: ViewModifier {
+    let onUndo: (() -> Void)?
+
+    func body(content: Content) -> some View {
+        if let onUndo {
+            content.accessibilityAction(named: "Undo", onUndo)
+        } else {
+            content
+        }
     }
 }

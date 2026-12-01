@@ -3,7 +3,7 @@ import SwiftUI
 /// A chat. A new match opens on the intro with starters. After the first message the starters
 /// fade out and the chat shows iMessage-style bubbles: grouped, tailed, time headers, swipe
 /// left for times, long-press for the message menu.
-/// Nav: avatar and name (tap → profile) and a "…" menu (View profile · Unmatch).
+/// Nav: avatar and name (tap → profile) and a "…" menu (View profile · Unmatch · Report · Block).
 /// Loads the latest page on open and marks it read; older pages load at the top; incoming
 /// messages arrive over the WebSocket (a "New message" pill when scrolled up).
 struct ChatScreen: View {
@@ -31,6 +31,7 @@ struct ChatScreen: View {
     @State private var replyingTo: ChatMessage?
     @State private var flashedId: String?
     @State private var reactions = 0
+    @State private var safetyRequest: SafetyRequest?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private struct FocusedMessage: Equatable {
@@ -88,7 +89,8 @@ struct ChatScreen: View {
                             onCopy: { copy(row.message) },
                             onReply: replyAction(for: row.message),
                             onReact: reactAction(for: row.message),
-                            onQuoteTap: scrollToOriginal
+                            onQuoteTap: scrollToOriginal,
+                            onReport: reportAction(for: row.message)
                         )
                         .transition(bubbleTransition(fromMe: row.message.fromMe))
                     }
@@ -215,7 +217,10 @@ struct ChatScreen: View {
                 Menu {
                     Button("View profile", systemImage: "person.crop.circle") { onViewProfile(person) }
                     Button("Unmatch", systemImage: "heart.slash", role: .destructive) { isConfirmingUnmatch = true }
-                    // Report or block comes back with the backend's reporting (ChatFeatures.reporting).
+                    if ChatFeatures.reporting {
+                        Divider()
+                        SafetyMenuItems(name: person.displayName, request: $safetyRequest)
+                    }
                 } label: {
                     Image(systemName: "ellipsis")
                         .foregroundStyle(Palette.labelPrimary)
@@ -232,6 +237,7 @@ struct ChatScreen: View {
         } message: {
             Text("This chat will disappear for both of you, and you can't match again.")
         }
+        .safetyActions(for: person, request: $safetyRequest) { dismiss() }
         // Unmatched by the other person (or elsewhere): close the chat.
         .onChange(of: store.removedMatchIds.contains(match.matchId)) { _, removed in
             if removed { dismiss() }
@@ -245,7 +251,7 @@ struct ChatScreen: View {
                     maxBubbleWidth: maxBubbleWidth,
                     onReply: replyAction(for: focused.row.message),
                     onCopy: { copy(focused.row.message) },
-                    onReport: nil,
+                    onReport: reportAction(for: focused.row.message),
                     onTapback: reactAction(for: focused.row.message),
                     currentTapback: focused.row.message.reactions.first(where: \.fromMe)?.reaction,
                     onDismiss: { self.focused = nil }
@@ -343,6 +349,12 @@ struct ChatScreen: View {
             reactions += 1
             Task { await store.react(tapback, to: message, in: match.matchId) }
         }
+    }
+
+    /// Report message: theirs only, and only once it's on the server (it's sent by id).
+    private func reportAction(for message: ChatMessage) -> (() -> Void)? {
+        guard ChatFeatures.reporting, !message.fromMe, message.serverId != nil else { return nil }
+        return { safetyRequest = .report(message) }
     }
 
     /// A reply quote: scroll to the original (if loaded) and flash it.

@@ -3,6 +3,7 @@ import SwiftUI
 /// Another person's full profile, zoomed out of the Discover photo, Matches avatar or Saved
 /// tile it was opened from. Matches and Saved send a light card, so the full profile is
 /// fetched (`GET /people/{id}`). Back, edge swipe or drag down closes it.
+/// A "…" menu reports or blocks them; either one pops back and hides them everywhere.
 struct ProfileDetailScreen: View {
     let person: PersonCard
     /// Discover and Saved: shows Pass/Like. The caller pops first, then plays the fly-off.
@@ -15,6 +16,8 @@ struct ProfileDetailScreen: View {
     var onUnlike: (() -> Void)?
 
     @Environment(ProfileOptionsStore.self) private var optionsStore
+    @Environment(\.dismiss) private var dismiss
+    @State private var safetyRequest: SafetyRequest?
     @State private var likeCount = 0
     /// The full profile, when `person` was a light card.
     @State private var full: PersonCard?
@@ -46,6 +49,11 @@ struct ProfileDetailScreen: View {
         .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
         .toolbarVisibility(.hidden, for: .tabBar)
         .toolbar {
+            if ChatFeatures.reporting {
+                ToolbarItem(placement: .topBarTrailing) {
+                    SafetyMenu(name: person.displayName, request: $safetyRequest)
+                }
+            }
             if let onRemoveFromSaved {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(action: onRemoveFromSaved) {
@@ -57,6 +65,7 @@ struct ProfileDetailScreen: View {
                 }
             }
         }
+        .safetyActions(for: person, request: $safetyRequest) { dismiss() }
         .edgeBar(.bottom) {
             if let onUnlike {
                 Button(action: onUnlike) {

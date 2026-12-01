@@ -120,6 +120,12 @@ final class LikesModel {
         lastUnliked = nil
     }
 
+    /// Blocked or reported: gone from Your likes, with nothing to undo.
+    func removePerson(_ userId: String) {
+        if let item = likes.first(where: { $0.id == userId }) { withdraw(item) }
+        if lastUnliked?.id == userId { lastUnliked = nil }
+    }
+
     // MARK: Helpers
 
     private func withdraw(_ item: LikedPerson) {

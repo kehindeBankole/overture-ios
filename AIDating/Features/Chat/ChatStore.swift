@@ -199,6 +199,24 @@ final class ChatStore {
         }
     }
 
+    /// Blocked or reported: the match ends, so its card, row and chat go (an open chat closes).
+    func removePerson(_ userId: String) {
+        let matchIds = newMatches.filter { $0.person.userId == userId }.map(\.matchId)
+            + conversations.filter { $0.person.userId == userId }.map(\.matchId)
+        matchIds.forEach(remove)
+        hiddenMatchIds[userId, default: []].formUnion(matchIds)
+    }
+
+    /// The block didn't go through: let their match back in, then reload.
+    func restorePerson(_ userId: String) async {
+        guard let matchIds = hiddenMatchIds.removeValue(forKey: userId) else { return }
+        removedMatchIds.subtract(matchIds)
+        await refresh()
+    }
+
+    /// Matches hidden by a block, by person, in case the block fails.
+    private var hiddenMatchIds: [String: Set<String>] = [:]
+
     // MARK: Real-time
 
     func handle(_ event: RealtimeEvent) {

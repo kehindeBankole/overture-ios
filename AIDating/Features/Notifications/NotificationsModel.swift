@@ -86,6 +86,14 @@ final class NotificationsModel {
         unreadAtOpen = []
     }
 
+    /// Blocked or reported: their match notifications go. Likes never say who, so they stay.
+    func removePerson(_ userId: String) {
+        notifications.removeAll {
+            if case .match(_, let person) = $0.kind { return person.userId == userId }
+            return false
+        }
+    }
+
     func loadMore() async {
         guard let cursor = nextCursor, !isLoadingMore else { return }
         isLoadingMore = true

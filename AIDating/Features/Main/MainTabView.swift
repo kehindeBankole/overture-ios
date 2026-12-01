@@ -15,16 +15,37 @@ struct MainTabView: View {
     @State private var likes: LikesModel
     @State private var notifications: NotificationsModel
     @State private var chats: ChatStore
+    @State private var safety: SafetyModel
     private let realtime: RealtimeClient
     @Environment(\.scenePhase) private var scenePhase
     /// "Say hello" on the match screen: the chat to open in the Matches tab.
     @State private var pendingChat: Match?
 
-    init(home: HomeModel, discover: DiscoverModel, chats: ChatStore, realtime: RealtimeClient, profile: ProfileModel, settings: SettingsModel, saved: SavedModel, likes: LikesModel, notifications: NotificationsModel) {
+    init(home: HomeModel, discover: DiscoverModel, chats: ChatStore, realtime: RealtimeClient, profile: ProfileModel, settings: SettingsModel, saved: SavedModel, likes: LikesModel, notifications: NotificationsModel, safety: SafetyModel) {
         self.realtime = realtime
         _home = State(initialValue: home)
         _chats = State(initialValue: chats)
         _notifications = State(initialValue: notifications)
+        // A block or report hides the person everywhere at once.
+        safety.onPersonRemoved = { [weak discover, weak saved, weak likes, weak chats, weak notifications, weak home] userId in
+            discover?.removePerson(userId)
+            saved?.removePerson(userId)
+            likes?.removePerson(userId)
+            chats?.removePerson(userId)
+            notifications?.removePerson(userId)
+            Task { await home?.refresh() }
+        }
+        // The block failed after all: the deck puts them back; the other lists reload.
+        safety.onPersonRestored = { [weak discover, weak saved, weak likes, weak chats, weak home] userId in
+            discover?.restorePerson(userId)
+            Task {
+                await chats?.restorePerson(userId)
+                await saved?.refresh()
+                await likes?.refresh()
+                await home?.refresh()
+            }
+        }
+        _safety = State(initialValue: safety)
         likes.onMatch = { [weak discover] match in discover?.match = match }
         likes.onMatchesChanged = { [weak chats] in Task { await chats?.refresh() } }
         _likes = State(initialValue: likes)
@@ -94,6 +115,16 @@ struct MainTabView: View {
         }
         // The profile screen shows "Why you're seeing…" only when you are in Discovery or Agent mode.
         .environment(\.viewerDatingMode, settings.mode)
+        .environment(safety)
+        // "Blocked. You won't see Tunde again." Above the tab bar, after the screen has popped.
+        .overlay(alignment: .bottom) {
+            if let toast = safety.toast {
+                UndoToast(verbatim: toast)
+                    .padding(.bottom, 72)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(Motion.standard, value: safety.toast)
         .task { await settings.load() }
         // "It's a match" covers everything, tab bar included, and fades in (motion.gentle).
         .overlay {

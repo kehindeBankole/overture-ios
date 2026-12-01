@@ -160,6 +160,25 @@ final class DiscoverModel {
         cards.insert(person, at: 0)
     }
 
+    /// Blocked or reported: off the deck, and kept off if a page that was already on its way lists them.
+    func removePerson(_ userId: String) {
+        decidedIDs.insert(userId)
+        if let index = cards.firstIndex(where: { $0.userId == userId }) {
+            hiddenCards[userId] = (cards[index], index)
+            cards.remove(at: index)
+        }
+    }
+
+    /// The block didn't go through: back where they were, if they were on the deck at all.
+    func restorePerson(_ userId: String) {
+        decidedIDs.remove(userId)
+        guard let (card, index) = hiddenCards.removeValue(forKey: userId),
+              !cards.contains(where: { $0.userId == userId }) else { return }
+        cards.insert(card, at: min(index, cards.count))
+    }
+
+    private var hiddenCards: [String: (card: PersonCard, index: Int)] = [:]
+
     // MARK: Paging
 
     private func fetchMore() async {

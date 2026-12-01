@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The menu under a lifted bubble: Reply · Copy (· Report message once reporting exists).
+/// The menu under a lifted bubble: Reply · Copy · Report message (their messages).
 struct MessageMenu: View {
     let onReply: (() -> Void)?
     let onCopy: () -> Void

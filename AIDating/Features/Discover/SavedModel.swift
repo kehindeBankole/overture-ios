@@ -108,6 +108,12 @@ final class SavedModel {
         lastRemoved = nil
     }
 
+    /// Blocked or reported: gone from Saved, with nothing to undo.
+    func removePerson(_ userId: String) {
+        saved.removeAll { $0.id == userId }
+        if lastRemoved?.id == userId { lastRemoved = nil }
+    }
+
     // MARK: Helpers
 
     private func withdraw(_ item: SavedPerson) {

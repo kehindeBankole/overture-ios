@@ -6,7 +6,6 @@ nonisolated enum ChatFeatures {
     static let replies = true
     /// "…" typing bubble, and sending my typing state.
     static let typingIndicator = true
-    /// Report message / Report or block. Off until the backend has reporting, so no control
-    /// shows that does nothing.
-    static let reporting = false
+    /// Report message, and Report or Block in the chat and profile "…" menus.
+    static let reporting = true
 }

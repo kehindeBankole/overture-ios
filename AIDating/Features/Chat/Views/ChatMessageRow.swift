@@ -20,6 +20,8 @@ struct ChatMessageRow: View {
     let onReply: (() -> Void)?
     let onReact: ((Tapback) -> Void)?
     let onQuoteTap: (String) -> Void
+    /// Their messages only, once sent: Report message.
+    var onReport: (() -> Void)? = nil
 
     @State private var bubbleFrame: CGRect = .zero
     @State private var isPressing = false
@@ -100,6 +102,9 @@ struct ChatMessageRow: View {
             .accessibilityActions {
                 if let onReply {
                     Button("Reply", action: onReply)
+                }
+                if let onReport {
+                    Button("Report message", action: onReport)
                 }
                 if let onReact {
                     ForEach(Tapback.allCases, id: \.self) { tapback in

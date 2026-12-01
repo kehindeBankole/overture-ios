@@ -42,7 +42,7 @@ struct RootView: View {
             UnderAgeScreen(onClose: restart)
                 .transition(.opacity)
         case .finished:
-            MainTabView(home: makeHomeModel(onboarding: model), discover: makeDiscoverModel(onboarding: model), chats: makeChatStore(onboarding: model), realtime: services!.realtime, profile: makeProfileModel(onboarding: model), settings: makeSettingsModel(onboarding: model), saved: makeSavedModel(onboarding: model), likes: makeLikesModel(onboarding: model), notifications: makeNotificationsModel(onboarding: model))
+            MainTabView(home: makeHomeModel(onboarding: model), discover: makeDiscoverModel(onboarding: model), chats: makeChatStore(onboarding: model), realtime: services!.realtime, profile: makeProfileModel(onboarding: model), settings: makeSettingsModel(onboarding: model), saved: makeSavedModel(onboarding: model), likes: makeLikesModel(onboarding: model), notifications: makeNotificationsModel(onboarding: model), safety: makeSafetyModel(onboarding: model))
                 .environment(optionsStore!)
                 .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 12)))
         }
@@ -103,6 +103,13 @@ struct RootView: View {
     private func makeLikesModel(onboarding: OnboardingModel) -> LikesModel {
         LikesModel(
             service: services!.discover,
+            onSessionExpired: { Task { await onboarding.endExpiredSession() } }
+        )
+    }
+
+    private func makeSafetyModel(onboarding: OnboardingModel) -> SafetyModel {
+        SafetyModel(
+            service: services!.safety,
             onSessionExpired: { Task { await onboarding.endExpiredSession() } }
         )
     }
