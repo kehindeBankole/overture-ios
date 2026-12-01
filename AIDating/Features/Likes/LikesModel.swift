@@ -14,6 +14,10 @@ final class LikesModel {
     /// Everyone waiting, not just the loaded pages (the Matches row and the subtitle).
     private(set) var total = 0
     private var nextCursor: String?
+    /// People just unliked, by user id. `true` once the server confirmed it. A refresh that
+    /// started before the unlike reached the server still lists them, so its results are
+    /// filtered until a refresh that started after the confirmation comes back.
+    private var unliked: [String: Bool] = [:]
     private var isLoadingMore = false
     var hasMore: Bool { nextCursor != nil }
     /// The last unlike, for the Undo toast.
@@ -37,12 +41,15 @@ final class LikesModel {
 
     func refresh() async {
         if phase == .failed { phase = .loading }
+        let confirmedBeforeFetch = Set(unliked.filter(\.value).keys)
         do {
             let page = try await service.fetchLikes(before: nil)
-            likes = page.likes
-            total = page.total
+            let visible = page.likes.filter { unliked[$0.id] == nil }
+            likes = visible
+            total = max(0, page.total - (page.likes.count - visible.count))
             nextCursor = page.nextCursor
             phase = .ready
+            unliked = unliked.filter { !confirmedBeforeFetch.contains($0.key) }
         } catch {
             if handleSessionExpiry(error) { return }
             if phase != .ready { phase = .failed }
@@ -56,7 +63,7 @@ final class LikesModel {
         defer { isLoadingMore = false }
         guard let page = try? await service.fetchLikes(before: cursor) else { return }
         let known = Set(likes.map(\.id))
-        likes.append(contentsOf: page.likes.filter { !known.contains($0.id) })
+        likes.append(contentsOf: page.likes.filter { !known.contains($0.id) && unliked[$0.id] == nil })
         total = page.total
         nextCursor = page.nextCursor
     }
@@ -66,18 +73,23 @@ final class LikesModel {
         errorMessage = nil
         withdraw(item)
         lastUnliked = item
+        unliked[item.id] = false
         do {
             try await service.unlike(item.person.userId)
+            unliked[item.id] = true
         } catch let error as APIError where error.code == .alreadyMatched {
+            unliked[item.id] = true
             // They liked back first: it's a match now, not a pending like.
             lastUnliked = nil
             alreadyMatched = item.person
             onMatchesChanged?()
         } catch let error as APIError where error.code == .notFound {
             // Already unliked elsewhere: the row is gone, nothing to undo.
+            unliked[item.id] = true
             lastUnliked = nil
         } catch {
             if handleSessionExpiry(error) { return }
+            unliked[item.id] = nil
             restore(item)
             lastUnliked = nil
             errorMessage = String(localized: "Couldn't unlike. Check your connection and try again.")
@@ -88,6 +100,7 @@ final class LikesModel {
     func undoUnlike() async {
         guard let item = lastUnliked else { return }
         lastUnliked = nil
+        unliked[item.id] = nil
         restore(item)
         do {
             let result = try await service.like(item.person.userId)

@@ -55,8 +55,28 @@ actor MockDiscoverService: DiscoverService {
         likesList = list
     }
 
+    private var holdsNextLikesFetch = false
+    private var likesFetchGate: CheckedContinuation<Void, Never>?
+    var isHoldingLikesFetch: Bool { likesFetchGate != nil }
+
+    /// The next `fetchLikes` reads the list, then waits for `releaseLikesFetch()` before it
+    /// returns, like a slow request that started before a change.
+    func holdNextLikesFetch() {
+        holdsNextLikesFetch = true
+    }
+
+    func releaseLikesFetch() {
+        likesFetchGate?.resume()
+        likesFetchGate = nil
+    }
+
     func fetchLikes(before cursor: String?) async throws -> LikesPage {
-        LikesPage(total: likesList.count, likes: likesList)
+        let snapshot = likesList
+        if holdsNextLikesFetch {
+            holdsNextLikesFetch = false
+            await withCheckedContinuation { likesFetchGate = $0 }
+        }
+        return LikesPage(total: snapshot.count, likes: snapshot)
     }
 
     func unlike(_ userId: String) async throws {

@@ -32,6 +32,24 @@ struct LikesModelTests {
         #expect(await service.unliked == ["a"])
     }
 
+    @Test func aRefreshThatStartedBeforeTheUnlikeDoesNotBringTheTileBack() async {
+        let a = Self.liked("a"), b = Self.liked("b", hoursAgo: 1)
+        let (model, service) = await makeModel([a, b])
+        await service.holdNextLikesFetch()
+        let refresh = Task { await model.refresh() }
+        for _ in 0..<500 where !(await service.isHoldingLikesFetch) {
+            try? await Task.sleep(for: .milliseconds(2))
+        }
+        await model.unlike(a)
+        await service.releaseLikesFetch()
+        await refresh.value
+        #expect(model.likes.map(\.id) == ["b"])
+        #expect(model.total == 1)
+
+        await model.refresh()
+        #expect(model.likes.map(\.id) == ["b"])
+    }
+
     @Test func undoLikesThemAgainAndCanMatch() async {
         let a = Self.liked("a")
         let (model, service) = await makeModel([a], likeResults: ["a": LikeResult(matched: true, matchId: "m1")])
