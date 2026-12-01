@@ -15,6 +15,7 @@ struct AppServices {
     let notifications: any NotificationsService
     let chat: any ChatService
     let home: any HomeService
+    let safety: any SafetyService
     /// The WebSocket used while the app is in the foreground.
     let realtime: RealtimeClient
 
@@ -48,6 +49,7 @@ struct AppServices {
             notifications: LiveNotificationsService(client: authorized),
             chat: LiveChatService(client: authorized),
             home: LiveHomeService(client: authorized),
+            safety: LiveSafetyService(client: authorized),
             realtime: RealtimeClient(baseURL: base, sessionManager: sessionManager)
         )
     }
