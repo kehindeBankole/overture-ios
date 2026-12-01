@@ -3,5 +3,8 @@
 // Your Apple developer team, needed to run on a device.
 DEVELOPMENT_TEAM = ABCDE12345
 
-// Debug builds on a physical iPhone can't reach localhost. Use your Mac's name instead.
+// Debug uses staging. To use a backend on this Mac instead, uncomment one of these.
+// Simulator:
+// DEBUG_API_BASE_URL = http:/$()/localhost:3000
+// Physical iPhone (same Wi-Fi):
 // DEBUG_API_BASE_URL = http:/$()/your-mac-name.local:3000

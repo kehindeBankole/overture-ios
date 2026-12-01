@@ -1,8 +1,8 @@
-// Local development against a backend running on this Mac.
-// The simulator reaches the Mac at localhost. To run on a physical iPhone,
-// set DEBUG_API_BASE_URL to your Mac's Bonjour name in Local.xcconfig.
-DEBUG_API_BASE_URL = http:/$()/localhost:3000
-APP_ENVIRONMENT = Local
+// Day-to-day development. Points at staging until TestFlight builds take that role.
+// To use a backend running on this Mac, set DEBUG_API_BASE_URL in Local.xcconfig:
+// http:/$()/localhost:3000 from the simulator, or your Mac's Bonjour name from a phone.
+DEBUG_API_BASE_URL = https:/$()/staging.overture.kennybanks.dev
+APP_ENVIRONMENT = Staging
 
 #include? "Local.xcconfig"
 

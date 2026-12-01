@@ -92,25 +92,25 @@ The people in the screenshots and the walkthrough are sample profiles from the s
 - iOS 18.0 or later. On iOS 26 the app uses Liquid Glass for bars and buttons, and falls back to solid materials on older versions.
 - No third-party dependencies
 
-## Run it against a local backend
+## Run it
+
+1. Open `AIDating.xcodeproj`.
+2. Pick the **AIDating** scheme and an iPhone simulator, then run.
+
+The Debug build talks to the staging API (`https://staging.overture.kennybanks.dev`), so you don't need a backend running.
+
+To run on a physical iPhone, copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` (git ignores it) and set `DEVELOPMENT_TEAM` to your Apple team ID.
+
+### Against a local backend
 
 1. Start the server. Follow the "Run locally" steps in [overture-server](https://github.com/kehindeBankole/overture-server), then run `bun run db:seed` to get sample profiles to swipe on.
-2. Open `AIDating.xcodeproj`.
-3. Pick the **AIDating** scheme and an iPhone simulator, then run.
-
-The Debug build talks to `http://localhost:3000`, which works from the simulator.
-
-To run on a physical iPhone:
-
-1. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig`. Git ignores that file.
-2. Set `DEVELOPMENT_TEAM` to your Apple team ID.
-3. Set `DEBUG_API_BASE_URL` to your Mac's local name, for example `http://your-mac.local:3000`. The phone must be on the same Wi-Fi. iOS asks for Local Network access the first time.
+2. In `Config/Local.xcconfig`, set `DEBUG_API_BASE_URL` to `http:/$()/localhost:3000` for the simulator, or to your Mac's local name (for example `http:/$()/your-mac.local:3000`) for a phone on the same Wi-Fi. iOS asks for Local Network access the first time.
 
 ## Build configurations
 
 | Configuration | Scheme | API | Label in Settings |
 | --- | --- | --- | --- |
-| Debug | AIDating | `http://localhost:3000` (or your `Local.xcconfig` value) | Local |
+| Debug | AIDating | `https://staging.overture.kennybanks.dev` (or your `Local.xcconfig` value) | Staging |
 | Staging | AIDating Staging | `https://staging.overture.kennybanks.dev` | Staging |
 | Release | AIDating (Archive) | Production URL, not live yet | none |
 
