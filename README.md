@@ -10,6 +10,14 @@ Sign-up and onboarding with a new account, then Discover, a full profile, Matche
 
 [Watch the walkthrough as an MP4](docs/screenshots/walkthrough.mp4)
 
+### iPhone Duo
+
+The same app on iPhone Duo: Home and Profile on the folded cover screen, then again after unfolding to the large inner screen.
+
+<img src="docs/screenshots/iphone-duo.gif" width="600" alt="Overture on iPhone Duo, folded and then unfolded">
+
+[Watch the iPhone Duo recording as an MP4](docs/screenshots/iphone-duo.mp4)
+
 ## Screens
 
 <table>
